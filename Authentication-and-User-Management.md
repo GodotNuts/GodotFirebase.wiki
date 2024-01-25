@@ -418,9 +418,8 @@ func _on_register_pressed():
 	Firebase.Auth.signup_with_email_and_password(email, password)
 
 func _on_FirebaseAuth_login_succeeded(auth):
-	Firebase.Auth.get_user_data()
-        var user = yield(Firebase.Auth, "userdata_received")
-	print(user)
+        # You do not need to call get_user_data() here, as auth is the same value
+	print(auth)
     
 func on_login_failed(error_code, message):
 	print("error code: " + str(error_code))
@@ -451,8 +450,8 @@ func _on_register_pressed():
 	Firebase.Auth.signup_with_email_and_password(email, password)
 
 func _on_FirebaseAuth_login_succeeded(auth):
-	var user = await Firebase.Auth.get_user_data()
-	print(user)
+        # You do not need to call get_user_data() here, as auth is the same variable
+	print(auth)
     
 func on_login_failed(error_code, message):
 	print("error code: " + str(error_code))
