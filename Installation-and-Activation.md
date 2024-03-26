@@ -42,18 +42,18 @@
 
 3. This will show a series of values called "config". To use them you have to:
 
-    1) Create an `.env` file at the root of the GodotFirebase plugin (specifically, `res://addons/godot-firebase/.env`). Specify those values as environment variables in this file (see example structure below).
+    1) Create an `.env` file at the root of the GodotFirebase plugin (specifically, `res://addons/godot-firebase/.env`). Specify those values as environment variables in this file (see example structure below). If you would rather use our example, rename `res://addons/godot-firebase/example.env` to `.env` and fill out the values according to your associated Firebase Config file that you got from your project.
 
 ```
 [firebase/environment_variables]
 
-"apiKey"="",
-"authDomain"="",
-"databaseURL"="",
-"projectId"="",
-"storageBucket"="",
-"messagingSenderId"="",
-"appId"="",
+"apiKey"=""
+"authDomain"=""
+"databaseURL"=""
+"projectId"=""
+"storageBucket"=""
+"messagingSenderId"=""
+"appId"=""
 "measurementId"=""
 "clientId"=""
 "clientSecret"=""
