@@ -215,7 +215,7 @@ func _on_get_document(document: FirestoreDocument) -> void:
 
 # 4.x
 var collection: FirestoreCollection = Firebase.Firestore.collection(COLLECTION_ID)
-var document = await collection.get_doc(DOCUMENT_ID)
+var document = await collection.get_doc(DOCUMENT_ID).get_document
 
 - or -
 
