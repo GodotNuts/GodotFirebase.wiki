@@ -72,6 +72,11 @@ db_ref.push({'username': username}) # new entry created in list at path_to_posit
 db_ref.update(data_key, {'user_name': new_username}) # patch_data_update will fire with the appropriate data; can get data_key from a successful new_data_update after a push
 ```
 
+## Delete data
+```gdscript
+db_ref.delete(reference) # delete data with whatever refernece you pass to this. If you are connected to /data/users, and run delete(mickeymouse), then /data/users/mickeymouse and everything under that point will be removed
+```
+
 ***
 
 # Examples
