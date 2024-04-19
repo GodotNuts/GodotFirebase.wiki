@@ -78,9 +78,9 @@ db_ref.update(data_key, {'user_name': new_username}) # patch_data_update will fi
 
 List of examples:
 - [Examples](#examples)
-      - [ex. Print the entire database](#print-the-entire-database)
+      - [ex. Print the database reference](#print-the-database-reference)
 
-#### ex. Print The Entire Databse
+#### ex. Print The Database Reference
 > Note you need to be authenticated for this to work
 ```gdscript
 # In 3.x
