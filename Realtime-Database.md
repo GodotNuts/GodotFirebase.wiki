@@ -78,7 +78,7 @@ db_ref.update(data_key, {'user_name': new_username}) # patch_data_update will fi
 
 List of examples:
 - [Examples](#examples)
-      - [ex. Print the database reference](#print-the-database-reference)
+      - [ex. Print the database reference](#ex-print-the-database-reference)
 
 #### ex. Print The Database Reference
 > Note you need to be authenticated for this to work
