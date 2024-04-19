@@ -3,7 +3,11 @@ The Realtime Database functionality includes dynamic updates via the server-sent
 
 ## Contents on this page:
 - [Connecting to a Path](https://github.com/GodotNuts/GodotFirebase/wiki/Realtime-Database#Connecting)
+- [Connecting Signals](https://github.com/GodotNuts/GodotFirebase/wiki/Realtime-Database#connecting-signals)
 - [Filter](https://github.com/GodotNuts/GodotFirebase/wiki/Realtime-Database#Filter)
+- [Push Data](https://github.com/GodotNuts/GodotFirebase/wiki/Realtime-Database#push-data)
+- [Update Data](https://github.com/GodotNuts/GodotFirebase/wiki/Realtime-Database#update-data)
+- [Delete Data](https://github.com/GodotNuts/GodotFirebase/wiki/Realtime-Database#delete-data)
 - [Examples](https://github.com/GodotNuts/GodotFirebase/wiki/Realtime-Database#Examples)
 
 ***
