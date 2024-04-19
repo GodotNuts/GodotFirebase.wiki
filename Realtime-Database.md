@@ -39,6 +39,8 @@ Create a reference to a specific path inside the Realtime Database.
 
 The below will get you a basic reference to a path in the database; this will be updated automatically as the path is updated in the realtime database.
 
+It is important to note that when you connect to a database in this manner, Godot will see this as a NEW reference and will get all of the data from the database at this reference point automaticlly. There is no need to tell Godot to do this.
+
 ```gdscript
 var db_ref = Firebase.Database.get_database_reference("path_to_position_in_database", {})
 ```
