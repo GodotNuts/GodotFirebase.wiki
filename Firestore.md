@@ -277,6 +277,17 @@ var document = await firestore_collection.add("DOCUMENT_ID", {'name': 'Document 
 <p align="right"><a href="#contents-on-this-page">Back</a></p> 
 
 ***
+## Commit a Document
+
+> Note you need to be authenticated and connected to a collection for this to work
+```gdscript
+4.x:
+await collection.commit(document : FirestoreDocument) -> Dictionary # This does not exist in 3.x yet, nor is likely ever to
+```
+
+<p align="right"><a href="#contents-on-this-page">Back</a></p> 
+
+***
 
 ## Update a Document
 > Note you need to be authenticated and connected to a collection for this to work
