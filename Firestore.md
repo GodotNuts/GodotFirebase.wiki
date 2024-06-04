@@ -1,10 +1,11 @@
 ## Contents on this page:
 - [Class Table](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#class-table)
-- [Connect To A Collection](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#connect-to-a-collection)
-- [Get A Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#get-a-document)
-- [Add A Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#add-a-document)
-- [Update A Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#update-a-document)
-- [Delete A Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#delete-a-document)
+- [Connect to a Collection](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#connect-to-a-collection)
+- [Get a Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#get-a-document)
+- [Add a Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#add-a-document)
+- [Update a Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#update-a-document)
+- [Commit a Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#commit-a-document)
+- [Delete a Document](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#delete-a-document)
 - [Issue a Query](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#issue-a-query)
 - [Debugging](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#debugging)
 - [Common Errors](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#common-errors)
@@ -15,11 +16,18 @@
 |Class|Description|
 |-|-|
 |[`Firestore`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestore)|Firestore module, lets user connect to collections, issue queries and request a list of documents/collections at a specified path.|
-|[`FirestoreCollection`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestorecollection)|A reference to a colleciton in Firestore, used to call functions to manage documents or nested collections.|
-|[`FirestoreDocument`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestoredocument)|An object representing a fetched, updated or deleted document in Firestore.|
-|[`FirestoreTask`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestoretask)|Result of any request issued through Firestore. Processes the request, emits signals and returns a result.|
+|[`FirestoreCollection`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestorecollection)|A node reference to a collection in Firestore, used to call functions to manage documents or nested collections.|
+|[`FirestoreDocument`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestoredocument)|A node representing a fetched, updated or deleted document in Firestore.|
 |[`FirestoreQuery`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestorequery)|An object representing a query to Firestore, used as a parameter for the `query()` function.|
-
+|[`FirestoreListener`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestorelistener)|A node created in order to listen to changes on a given document.|
+|[`FirestoreListenerConnection`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestorelistenerconnection)|A reference to the listener so that when you are done listening to changes on a document, you can stop making requests; note that if you can stop a listener and be happy about it, you should do so, as even at the current minimum polling time - 2 minutes per request - it can be expensive over time. In the future, when Godot supports HTTP2+ requests, this will be refactored completely to use proper requests to the Listen endpoint instead of polling.|
+|[`FirestoreTransform`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#firestoretransform)|Base class to support future work with transforms.|
+|[`FieldTransform`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#fieldtransform)|Base class for all FieldTransforms.|
+|[`DecrementTransform`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#DecrementTransform)|FieldTransform designed to reduce the value of a field by a given amount; note this happens atomically, so no need to attempt to start a transaction, as commit already does transactions; finally, also note that DecrementTransform does not exist in the real Firebase Client SDKs. The reason it exists here is simply for utility, as I don't believe calling something an IncrementTransform should be allowed to reduce the value of a field conceptually.|
+|[`IncrementTransform`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#IncrementTransform)|FieldTransform designed to increase the value of a field by a given amount; note this happens atomically, so no need to attempt to start a transaction, as commit already does transactions; also note that this is functions slightly differently from the standard Firebase Client SDKs since those allow reduction of the value.|
+|[`ServerTimestampTransform`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#ServerTimestampTransform)|FieldTransform designed to set the value of the given field to a timestamp generated in UTC by the server.|
+|[`MaxTransform`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#MaxTransform)|FieldTransform designed to set the value of the given field the max of the field's current value and the value passed in.|
+|[`MinTransform`](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#MinTransform)|FieldTransform designed to set the value of the given field the min of the field's current value and the value passed in.|
 <br/>
 
 ***
@@ -30,9 +38,9 @@
 
 |Functions|Description|
 |-|-|
-|`collection(collection_path: String) -> FirestoreCollection`|Create a reference to a collection inside Firestore. Returns a reference to a collection.|  
-|`list(collection_path: String) -> FirestoreTask`|List all contents of a collection in Firestore.<br/>Returns a `FirestoreTask` issuing the request.|  
-|`query(firestore_query: FirestoreQuery) -> FirestoreTask`|Issue a query on Firestore.<br/>Returns a `FirestoreTask` issuing the request.|  
+|`collection(collection_path: String) -> FirestoreCollection`|Create a node reference to a collection inside Firestore. Returns the associated node.|  
+|`list(collection_path: String) -> Array`|List all contents of a collection in Firestore.<br/>Returns an `Array` with the list of available collections.|  
+|`query(firestore_query: FirestoreQuery) -> Array`|Issue a query on Firestore.<br/>Returns an Array with all document instances meeting the query criteria.|  
 <br/>
 
 |Properties|Description|
@@ -43,9 +51,7 @@
 
 |Signals|Description|
 |-|-|
-|`listed_documents(documents: Array)`|Emitted when the `list()` request is processed successfully by a `FirestoreTask`.|
-|`result_query(result: Array)`|Emitted when the `query()` request is processed successfully by a `FirestoreTask`.|
-|`error(error: Dictionary)`|Emitted when a `query()` or `list()` request is not processed successfully by a `FirestoreTask`.|
+|`error(code, status, message)`|Emitted when a request is not processed successfully.|
 <br/>
 ***
 
@@ -54,10 +60,11 @@
 
 |Functions &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; |Description|
 |---------|-|
-|`add(document_id: String, fields: Dictionary) -> FirestoreTask`|Add a Document to a Collection.<br/>If `document_id` is an empty string, the id will be randomly generated by Firebase.|  
+|`add(document_id: String, document: Dictionary) -> FirestoreDocument`|Add a dDocument to a collection.<br/>If `document_id` is an empty string, the id will be randomly generated by Firebase.|  
 |`update(document_id: String, fields: Dictionary) -> FirestoreTask`|Update a specified document in a collection. If `document_id` is an empty string, the id will be randomly generated by Firebase, creating a new document.<br/>Similarly, if the document with the given `document_id` does not exist, it will be created.|  
-|`get(document_id: String) -> FirestoreTask`|Get a specific document; `get_doc(document_id: String)` in 4.x|  
-|`delete(document_id: String) -> FirestoreTask`|Delete a specific document.|  
+|`get_doc(document_id : String, from_cache : bool = false, is_listener : bool = false) -> FirestoreDocument`|Get a specific document; from_cache will return a cached version of the document automatically, while is_listener is an internal-only boolean but necessary as a parameter here.|
+|`delete(document : FirestoreDocument) -> bool`|Delete a specific document.|
+|`commit(document : FirestoreDocument) -> Dictionary`|Commits the current list of document field transforms which can then apply server-side data to each field within your document; transforms are cleared out automatically after commit is successful, so that they aren't applied again later by accident. This returns all changes which were made to the document in a Dictionary. See: https://github.com/GodotNuts/GodotFirebase/blob/4.x/addons/godot-firebase/firestore/firestore_document.gd#L35 for the format of said Dictionary. May be updated in the future to return a specific type.|
 <br/>
 
 |Properties|Description|
@@ -69,10 +76,6 @@
 
 |Signals|Description|
 |-|-|
-|`add_document(document_added: FirestoreDocument)`|Emitted when the `add()` request is processed by a `FirestoreTask`.|
-|`update_document(document_updated: FirestoreDocument)`|Emitted when the `update()` request is processed by a `FirestoreTask`.|
-|`get_document(document_got: FirestoreDocument)`|Emitted when the `get()` request is processed by a `FirestoreTask`.|
-|`delete_document()`|Emitted when the `delete()` request is processed by a `FirestoreTask`.|
 |`error(code, status, message)`|Emitted when a request has not processed correctly by a `FirestoreTask`.|
 
 <br/>
@@ -80,56 +83,39 @@
 ***  
 
 ## FirestoreDocument
-> FirestoreDocument.new() or from a signal
+> Returned from several functions within the FirestoreCollection class
 
 |Functions|Description|
 |-|-|
-|`static dict2fields(dictionary: Dictionary) -> Dictionary`|Parse a GDScript Dictionary to a Firebase dictionary of fields.|  
-|`static fields2dict(fields: Dictionary) -> Dictionary`|Parse a Firebase dictionary of fields to a GDScript Dictionary.|  
+|`is_null_value(key : String) -> bool`|Returns true if the field represented by `key` is represented by a null value. Note you cannot just check null within the document Dictionary anymore to get a valid value!|
+|`add_field_transform(transform : FieldTransform) -> void`|Adds a field transform to the current document for committing later.|
+|`remove_field_transform(transform : FieldTransform) -> void`|Removes a field transform to the current document if added by accident, or no longer desired.|
+|`clear_field_transforms() -> void`|Clears all field transforms from the document; typically used internally, but can be used if you've added many and don't want any of them anymore.|
+|`remove_field(field_path : String) -> void`|Removes a property from your document; you *must* use this instead of document.document.erase(key), as the latter will not properly update in Firestore and the value will be returned as normal to you again when you update said document. This is *required* to remove a property from your document.|
+|`add_or_update_field(field_path : String, value : Variant) -> void`|Adds or updates a field within the document; note that if you intend to add fields programmatically to your document, you *must* do so this way, or when calling to firestore_collection.add(doc_id, *document*) the first time; if you attempt to call document.document[field_path] = value manually, you will get an error when attempting to update your document. This may be updated in the future, but for now, this is required if you want to add a new field or change the value of a field at runtime to your document.|
+|`on_snapshot(when_called : Callable, poll_time : float) -> FirestoreListener.FirestoreListenerConnection`|Makes it so that the changed signal connects when_called, and updates with a frequency of once at least every 2 minutes (you can put higher, but not lower). This is not intended for realtime updates, but it will give you updates consistently. Ensure that you call `stop()` on the returned value when you are done listening to changes on the document: it will call if you shut down the game, but it's better to not use it as much as possible, in order to avoid incurring expenses. Note that if this is for server use, I would not recommend calling this function at all, unless you put a *massive* amount of time between requests, like a full 24 hours. For standard usage, at 2 minutes, the cost is not likely to be that high. You can calculate the cost with the following two equations: 
+## Snapshot polling calculations
+count = calls_per hour * expected_user_hours_played * expected_user_count
+cost = (50,000 - count) * current_get_document_cost_from_firebase ([current_prices](https://firebase.google.com/docs/firestore/pricing#select-region))|
+
+If the cost value is negative, that's how much you will owe to Google (or if you're on the free tier only, it'll severely restrict your future calls to it). Note this only applies to the default database; if you create a Firestore database with a non-default name, remove the 50K and just use -count * current_cost. 50K represents the free tier that Firebase provides, which only applies to the default database.
+
+|`get_value(property: StringName) -> Variant`|Gets the value associated with property from the document and returns it. Note: it is best to use this instead of attempting to get the value from document.document, as document.document now contains internal-only housekeeping information that you will return and possibly corrupt your document with if you change it somehow.|
+|`keys() -> Array`|Returns all fields associated with this document.|
 |`_to_string() -> String`|Automatically called on `print(document)` to print a formatted document.|
 <br/>
 
 |Properties|Description|
 |-|-|
-|`doc_name: String`|The document name.|  
-|`doc_fields: Dictionary`|The document fields, as a GDScript Dictionary.|
-|`create_at: String`|Timestamp of creation date.|  
+|`doc_name: String`|The document name.|
+|`create_at: String`|Timestamp of creation date.|
+|`collection_name: String`|The collection to which this document belongs.|
 <br/>
 
 |Signals|Description|
 |-|-|
-|||
+|`changed(changes : Dictionary)`|Whenever the document is changed, this fires. Note that changes is of this [form](https://github.com/GodotNuts/GodotFirebase/blob/4.x/addons/godot-firebase/firestore/firestore_document.gd#L35). Note also that the only time is_listener should be true is when you've gotten an automatic update from the on_snapshot method; at all other times, is_listener should be false, so if you only want to listen to changes when something has happened on the server, look at the is_listener value first; if you want all changes, including local changes you make on the fly, you do not need to check is_listener.|
 <br/>
-***
-
-## FirestoreTask
-> returned by a Firestore request
-
-|Functions|Description|
-|-|-|
-|||
-<br/>
-
-|Properties|Description|
-|-|-|
-|`data: Variant`|Contains the result of a processed Task.|  
-|`action: int`|Contains the action the task is processing or has processed.|
-<br/>
-
-|Signals|Description|
-|-|-|
-|`task_finished(result: Variant)`|Emitted when a Task has been processed. Returns the result of the request as a parameter. This is a lower level of signal communication between FirestoreTasks, Firestore and your application. In general, you should not use this, but instead one of the following signals.|
-|`listed_documents(documents: Array)`|Emitted when the `list()` request is processed successfully.|
-|`result_query(result: Array)`|Emitted when the `query()` request is processed successfully.|
-|`error(error: Dictionary)`|Emitted when a `query()` or `list()` request is not processed successfully.|
-|`add_document(document_added: FirestoreDocument)`|Emitted when the `add()` request is processed.|
-|`update_document(document_updated: FirestoreDocument)`|Emitted when the `update()` request is processed.|
-|`get_document(document_got: FirestoreDocument)`|Emitted when the `get()` request is processed.|
-|`delete_document()`|Emitted when the `delete()` request is processed.|
-|`error(code, status, message, task)`|Emitted when a request has not processed correctly.|
-
-<br/>
-
 ***
 
 ## FirestoreQuery
@@ -160,33 +146,63 @@
   
 ***  
 
-## Connect To A Collection
+## Connect to a Collection
 > Note you need to be authenticated for this to work
 ```gdscript
-Firebase.Firestore.collection('COLLECTION_NAME')
+var collection = Firebase.Firestore.collection('COLLECTION_NAME')
 ```
 The following will return a collection from Firestore called `firestore_collection`. This collection can be called on later when adding or getting documents from it.
 ```gdscript
 # 3.x
-onready var firestore_collection : FirestoreCollection = Firebase.Firestore.collection('COLLECTION_NAME')
+var firestore_collection : FirestoreCollection = Firebase.Firestore.collection('COLLECTION_NAME')
 # 4.x
-@onready var firestore_collection : FirestoreCollection = Firebase.Firestore.collection('COLLECTION_NAME')
+var firestore_collection : FirestoreCollection = Firebase.Firestore.collection('COLLECTION_NAME')
 ```
 
 <p align="right"><a href="#contents-on-this-page">Back</a></p> 
 
 ***
 
-## Get A Document
+## firestoretransform
+Base class for transforms which is mostly for future development.
+
+## fieldtransform
+Base class for transforms that act over fields in a document
+
+## DecrementTransform
+Class that allows you to decrement a field value atomically, rather than having to change the field value and update it yourself, which can be problematic for ordered operations
+
+## IncrementTransform
+Class that allows you to increment a field value atomically, rather than having to change the field value and update it yourself, which can be problematic for ordered operations
+
+## ServerTimestampTransform
+Class that allows you to set the value of a field to the timestamp on the server at the time of setting it; this is useful if you want to have a standardized time frame against which to compare your documents, since the created_at time in the FirestoreDocument class is equal to the current user's time, rather than something standard.
+
+## MaxTransform
+Class that sets the value of a field to the maximum of the current value of that field and the value passed in
+
+## MinTransform
+Class that sets the value of a field to the minimum of the current value of that field and the value passed in
+
+## firestorelistenerconnection
+Class which allows the user to turn off the listening by calling the `stop()` method. Note: users will want to call this as soon as they reasonably can, as even at a minimum of 2 minutes per request, if the game is running for a long period of time, this can become expensive. See [Snapshot polling calculations] (https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#Snapshot-polling-calculations) for more on this.
+
+## firestorelistener
+Node that enables listening to changes on documents. Note: this uses polling for the time being, but when and if Godot ever supports HTTP2+ requests, it will be updated to use a single request and connect to the Listener endpoint, which is much, much more efficient.
+
+<p align="right"><a href="#contents-on-this-page">Back</a></p> 
+
+***
+
+## Get a Document
 > Note you need to be authenticated and connected to a collection for this to work
 ```gdscript
 # 3.x
 firestore_collection.get(documentId: String) -> FirestoreTask
 # 4.x
-firestore_collection.get_doc(documentId: String) -> FirestoreTask
+var document = await firestore_collection.get_doc(documentId: String, from_cache : bool, is_listener : bool) -> FirestoreDocument
 ```
 
-**Note:** Unlike collections (which is just a reference) this function won't directly return a document. It will request the specified document, which will be returned with a signal.  
 The following methods will let you return a document from Firestore with the `DOCUMENT_ID` that is specified to an object called `firestore_document` of type `FirestoreDocument`: 
 1. Call the #4.x `.get_doc()` or #3.x `.get()` function and then yield for the collection to return it with a signal
 ```gdscript
@@ -215,13 +231,7 @@ func _on_get_document(document: FirestoreDocument) -> void:
 
 # 4.x
 var collection: FirestoreCollection = Firebase.Firestore.collection(COLLECTION_ID)
-var document = await collection.get_doc(DOCUMENT_ID).get_document
-
-- or -
-
-var collection: FirestoreCollection = Firebase.Firestore.collection(COLLECTION_ID)
-var document_task: FirestoreTask = collection.get_doc(DOCUMENT_ID)
-var document: FirestoreDocument = await document_task.get_document
+var document = await collection.get_doc(DOCUMENT_ID)
 ```
 
 The following will parse the data into a human readable format with automatic parsing, from Firebase format to Dictionary.
@@ -235,10 +245,10 @@ print(firestore_document)
 
 ***
 
-## Add A Document
+## Add a Document
 > Note you need to be authenticated and connected to a collection for this to work
 ```gdscript
-.add(documentId: String, fields : Dictionary = {}) -> FirestoreTask
+collection.add(documentId: String, document: Dictionary = {}) -> FirestoreDocument
 ```
 
 The following will add a new document into Firestore by first creating the object, and then adding it. 
@@ -259,29 +269,23 @@ var document = yield(Firebase.Firestore, "add_document")
 
 # 4.x
 
-var add_task: FirestoreTask = firestore_collection.add("DOCUMENT_ID", {'name': 'Document Name', 'active': 'true'})
-var document = await add_task.task_finished
-
-- or -
-
-var document = await add_task.add_document
-
-- or -
-
-var document = await Firebase.Firestore.add_document
+var document = await firestore_collection.add("DOCUMENT_ID", {'name': 'Document Name', 'active': 'true'})
 ```
 
-Internally, the `FirestoreCollection` instance will call the `dict2fields()` function to convert the dictionary of fields into the correct format for Firestore to use.
-> Note: if "DOCUMENT_ID" is left as an empty String, Firebase will assign a random name to this document. This name will be returned through the appropriate FirestoreCollection signal.
+> Note: if "DOCUMENT_ID" is left as an empty String, Firebase will assign a random name to this document. This name will exist in the returned FirestoreDocument as doc_name.
 
 <p align="right"><a href="#contents-on-this-page">Back</a></p> 
 
 ***
 
-## Update A Document
+## Update a Document
 > Note you need to be authenticated and connected to a collection for this to work
 ```gdscript
-.update(documentId: String, fields: Dictionary = {}) -> FirestoreTask
+3.x:
+collection.update(documentId: String, fields: Dictionary = {}) -> FirestoreTask
+
+4.x:
+await collection.update(document : FirestoreDocument) -> FirestoreDocument
 ```
 
 The following will update document in Firestore.
@@ -301,19 +305,8 @@ var document: FirestoreDocument = yield(up_task, "update_document")
 var document: FirestoreDocument = yield(Firebase.Firestore, "update_document")
 
 # 4.x
-var up_task: FirestoreTask = firestore_collection.update("DOCUMENT_ID", {'name': 'Document Name', 'active': true})
-var document = await up_task.task_finished
-
-- or -
-
-var document =  await up_task.update_document
-
-- or -
-
-var document = await Firebase.Firestore.update_document
+var document = await firestore_collection.update(other_document) # Other document can be document itself, or something else; the returned value will be correct either way.
 ```
-
-Internally, the `FirestoreCollection` instance will call the `dict2fields()` function to convert the dictionary of fields into the correct format for Firestore to use.
 
 **NOTE!** this function will automatically update *only* those fields specified in the requests. This will help you update your document without overwriting the fields you don't specify in the request and don't want to touch.  
 For instance, if the document in this example was like this (before the update):
@@ -339,10 +332,14 @@ after the update it will look like this:
 
 ***
 
-## Delete A Document
+## Delete a Document
 > Note you need to be authenticated and connected to a collection for this to work
 ```gdscript
-.delete(documentId: String) -> FirestoreTask
+3.x:
+collection.delete(documentId: String) -> FirestoreTask
+
+4.x:
+await collection.delete(document) -> bool # Returns true if deleted successfully
 ```
 
 The following will delete a new document in Firestore.
@@ -352,8 +349,7 @@ var del_task: FirestoreTask = firestore_collection.delete("DOCUMENT_ID")
 var document: FirestoreDocument = yield(del_task, "task_finished")
 
 # 4.x
-var del_task: FirestoreTask = firestore_collection.delete("DOCUMENT_ID")
-var document = await del_task.task_finished
+var was_deleted = await firestore_collection.delete("DOCUMENT_ID")
 ```
 
 <p align="right"><a href="#contents-on-this-page">Back</a></p> 
@@ -363,7 +359,11 @@ var document = await del_task.task_finished
 ## Issue a Query
 > Note you need to be authenticated for this to work
 ```gdscript
+3.x:
 Firebase.Firestore.query(FirestoreQuery.new()) -> FirestoreTask
+
+4.x:
+var results = await Firebase.Firestore.query(FirestoreQuery.new()) -> Array
 ```
 
 The following query retrieves some documents from a collection based on the value of a field. 
@@ -386,14 +386,13 @@ query.order_by("points", FirestoreQuery.DIRECTION.DESCENDING)
 query.limit(10)
 
 # Issue the query
+3.x:
 var query_task: FirestoreTask = Firebase.Firestore.query(query)
-
-# 3.x
 # Yield on the request to get a result
 var result: Array = yield(query_task, "task_finished")
 
 # 4.x
-var result: Array = await query_task.task_finished
+var results = await Firebase.Firestore.query(query)
 ```
 
 > Note: each FirestoreQuery function will always return itself, so the query component can be concatenated to create multi-line queries
@@ -404,9 +403,6 @@ var query : FirestoreQuery = FirestoreQuery.new().from("user_list").where("point
 
 # 3.x
 var result: Array = yield(Firebase.Firestore.query(query), "result_query")
-
-# 4.x
-var result: Array = await Firebase.Firestore.query(query).result_query
 ```
 
 > Note: to order_by multiple fields, you must use order_by_fields
@@ -423,31 +419,9 @@ query.order_by_fields([
 ## Debugging
 > Note you need to be authenticated and connected to a collection for this to work
 
-There are several signals that can be connected to for the purpose of debugging
+- Signal ("error", error_code, error_status, error_message)
 
-- Signal ("add_document", document)
-- Signal ("get_document", document)
-- Signal ("update_document", document)
-- Signal ("delete_document")
-- Signal ("error", bod.error.code, bod.error.status, bod.error.message)
-
-These signals need to be connected to from the collection
-
-```gdscript
-# 3.x
-firestore_collection.connect("add_document", self, "on_document_add")
-firestore_collection.connect("get_document", self, "on_document_get")
-firestore_collection.connect("update_document", self, "on_document_update")
-firestore_collection.connect("delete_document", self, "on_document_delete")
-firestore_collection.connect("error", self, "on_document_error")
-
-# 4.x
-firestore_collection.add_document.connect(on_document_add)
-firestore_collection.get_document.connect(on_document_get)
-firestore_collection.update_document.connect(on_document_update)
-firestore_collection.delete_document.connect(on_document_delete)
-firestore_collection.error.connect(on_document_error)
-```
+You can connect to the error signal via the collection object, and it'll fire whenever there's an error with one of the associated calls that you make to said collection.
 
 <p align="right"><a href="#contents-on-this-page">Back</a></p> 
 
@@ -457,5 +431,8 @@ firestore_collection.error.connect(on_document_error)
 
 #### Unauthorized
 This occurs when you are trying to do something with a collection but have not logged in.
+
+#### Need index
+This occurs when you attempt to query a set of fields but no index exists for them in Firestore; make sure you follow the link they provide in the output if you are getting errors, as it will take you to a page that will be able to create that index for you automatically, which is nice.
 
 <p align="right"><a href="#contents-on-this-page">Back</a></p> 
