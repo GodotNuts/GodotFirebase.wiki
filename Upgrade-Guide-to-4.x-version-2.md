@@ -1,6 +1,6 @@
 # New Firestore Implementation
 
-I wanted to take a moment to write up a guide to fully replacing the previous Firestore implementation and a provide a little history on why I felt it had to be done. First, the history! But for those who just want to dive in, [here's](https://github.com/GodotNuts/GodotFirebase/wiki/Upgrade-Guide-to-4.x-version-2#upgrade-guide) the upgrade guide!
+I wanted to take a moment to write up a guide to fully replacing the previous Firestore implementation and to provide a little history on why I felt it had to be done. First, the history! But for those who just want to dive in, [here's](https://github.com/GodotNuts/GodotFirebase/wiki/Upgrade-Guide-to-4.x-version-2#upgrade-guide) the upgrade guide!
 
 ## The History
 
