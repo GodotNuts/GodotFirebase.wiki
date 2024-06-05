@@ -44,14 +44,21 @@ I think that's all I'll write for now with the history, as I'd like to get to th
 
 # Upgrade Guide
 
-Previous to the big update, FirestoreTask was returned from more or less every function call on FirestoreCollection, which largely handled most of the requests to Firestore except for ones which involved querying over the entire set of FirestoreCollections. But it was also returned from queries over FirestoreCollections as well, from functions such as `Firebase.Firestore.list()`, or `Firebase.Firestore.query()`. Since I have removed this, you no longer have to await a specific signal on a FirestoreTask at all. Instead, the API now looks like this:
+Previous to the big update, FirestoreTask was returned from more or less every function call on FirestoreCollection, which largely handled most of the requests to Firestore except for ones which involved querying over the entire set of FirestoreCollections. But it was also returned from queries over FirestoreCollections, i.e. from functions such as `Firebase.Firestore.list()`, or `Firebase.Firestore.query()`. Since I have removed the FirestoreTask from public consumption, you no longer have to await a specific signal on a FirestoreTask at all. Instead, the API now looks like this:
 
 ```gdscript
 var collection = Firebase.Firestore.collection("my_collection") # Get the appropriate collection where the document is
 var document = await collection.get_doc("my_document_name")
 ```
 
-And that's pretty much all there is to it. It will return to you the document automagically! Here are some other conversions:
+Before, the API looked something like this:
+```gdscript
+... # Same collection as above
+var task = collection.get_doc("my_document_name")
+var result = await task.get_document # Or await task.task_finished and use task.data to get the resulting document, which I consider to be even uglier than this
+```
+
+And that's pretty much all there is to it: just await the call to the collection, and expect the result to not be a task, but instead the type you would normally expect a function call to return! Here are some other conversions:
 
 ### Update
 ```gdscript
@@ -113,4 +120,4 @@ var listener = document.on_snapshot(func(changes): print(changes), 60 * 5) # Thi
 listener.stop() # Call this in order to stop listening for changes and stop potentially being charged for it
 ```
 
-That's mostly all there is to this refactoring, honestly. Adding transforms and stuff is really nice, but the brunt of it is in removal of FirestoreTask for public consumption, and updating the FirestoreCollection node to consistently return the types that you'd normally expect, as well as the Firestore type to do so as well. For `Firebase.Firestore.list()` and `Firebase.Firestore.query()` calls, they just now return arrays with the expected types in them, whether that be documents (from query), or collections (from list), or some reasonable Json representation of them. It's really quite nice.
+That's mostly all there is to this rework, honestly. Adding transforms and stuff is really nice, but the brunt of it is in removal of FirestoreTask for public consumption, and updating the FirestoreCollection node to consistently return the types that you'd normally expect, as well as the Firestore type to do so as well. For `Firebase.Firestore.list()` and `Firebase.Firestore.query()` calls, they just now return arrays with the expected types in them, whether that be documents (from query), or collections (from list), or some reasonable Json representation of them. It's really quite nice.
