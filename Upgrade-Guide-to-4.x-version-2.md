@@ -105,9 +105,16 @@ document.get_value("some_other_data") # Will return the new_values object here
 var keys = document.keys()
 ```
 
+### Deleting a Document
+```gdscript
+... # Same collection and document as above
+var did_delete = await collection.delete(document)
+print(did_delete) # Boolean value saying whether or not the document was successfully deleted
+```
+
 ### Using on_snapshot to get live document updates (sort of)
 
-**Note:** If you don't call this function at all, there's no real chance of getting charged for its use, *unless* you've implementing a polling update yourself. I do not recommend doing that anymore, but instead if you need to get updated on values somewhat regularly and with little to no confusion about when or why, use the below. Incidentally, if you hook up to the `changed` signal on your document by hand, it will similarly be called if you also called to on_snapshot, but it'll also be called for normal updates that you yourself make to the document - is_listener will be false for those updates, rather than if the update came from the server, but you'll get all updates either way.
+**Note:** If you don't call this function at all, there's no real chance of getting charged for its use, *unless* you've implemented a polling update yourself. I do not recommend doing that anymore, but instead if you need to get updated on values somewhat regularly and with little to no confusion about when or why, use the below. Incidentally, if you hook up to the `changed` signal on your document by hand, it will similarly be called if you also called to on_snapshot, but it'll also be called for normal updates that you yourself make to the document - is_listener will be false for those updates, rather than if the update came from the server, but you'll get all updates either way.
 
 ```gdscript
 # BEWARE! This function can be expensive. I limit you to no shorter than updating every 2 minutes, or in other words you cannot update more frequently than once every 2 minutes. This sounds extreme, but having done some calculations for updating every 2 seconds, I found users of this plugin would pay somewhere on the order of $40K per hour of use per user. I was not willing to let that happen by accident just because Godot does not support HTTP2+ style requests, but having gotten requests for auto-updating times innumerable, I decided to finally implement polling with a *really* high timeout in order to prevent huge, unexpected costs, or if you're on the free tier, severe restrictions on response times.
