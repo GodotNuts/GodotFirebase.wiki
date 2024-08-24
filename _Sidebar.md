@@ -15,7 +15,8 @@
 - [Authentication and User Management](https://github.com/GodotNuts/GodotFirebase/wiki/Authentication-and-User-Management)
 - [Firestore](https://github.com/GodotNuts/GodotFirebase/wiki/Firestore)
 - [Realtime Database](https://github.com/GodotNuts/GodotFirebase/wiki/Realtime-Database)
-- [Storage](https://github.com/GodotNuts/GodotFirebase/wiki/Storage)
+- [Storage in 3.x](https://github.com/GodotNuts/GodotFirebase/wiki/Storage)
+- [Storage in 4.x](https://github.com/GodotNuts/GodotFirebase/wiki/Storage-2.0)
 - [Dynamic Links](https://github.com/GodotNuts/GodotFirebase/wiki/Dynamic-Links)
 - [Cloud Functions](https://github.com/GodotNuts/GodotFirebase/wiki/Cloud-Functions)
 ### Firestore Upgrade Guide
