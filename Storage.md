@@ -1,7 +1,7 @@
 > Firebase Cloud Storage can be used for storing large amounts of data that your app may use, whether it's user specific, or accessed everywhere.
 > This plugin's storage API allows you to access all of this.
 
-# Author's note: this page only works for the 3.x version of the plugin. Please see [Storage 2.0](https://github.com/GodotNuts/GodotFirebase/wiki/Storage2) for details on how to use storage for Godot 4.x.
+# Author's note: this page only works for the 3.x version of the plugin. Please see [Storage 2.0](https://github.com/GodotNuts/GodotFirebase/wiki/Storage-2.0) for details on how to use storage for Godot 4.x.
 
 ## Contents of this page:
 * [Storage](https://github.com/GodotNuts/GodotFirebase/wiki/Storage#storage)
@@ -89,13 +89,8 @@ Firebase.Storage.ref(storage_reference).put_file(local file)
 This will upload a local file into Storage for later use
 
 ```gdscript
-# 3.x
 var upload_task = Firebase.Storage.ref("Firebasetester/upload/icon.png").put_file("res://icon.png")
 yield(upload_task, "task_finished")
-
-# 4.x
-var upload_task = Firebase.Storage.ref("Firebasetester/upload/icon.png").put_file("res://icon.png")
-await upload_task.task_finished
 ```
 
 ***
@@ -112,10 +107,6 @@ This will upload a string for later use
 # 3.x
 upload_task = Firebase.Storage.ref("Firebasetester/upload/junkdata").put_string("Test", {})
 yield(upload_task, "task_finished")
-
-# 4.x
-upload_task = Firebase.Storage.ref("Firebasetester/upload/junkdata").put_string("Test", {})
-await upload_task.task_finished
 ```
 
 ***
@@ -132,11 +123,6 @@ This will get the download URL and display it in the console
 # 3.x
 var url_task = Firebase.Storage.ref("Firebasetester/upload/icon.png").get_download_url()
 yield(url_task, "task_finished")
-print(url_task.data)
-
-# 4.x
-var url_task = Firebase.Storage.ref("Firebasetester/upload/icon.png").get_download_url()
-await url_task.task_finished
 print(url_task.data)
 ```
 
@@ -155,11 +141,6 @@ This will get download the metadata for an object in storage and print it to the
 var meta_task = Firebase.Storage.ref("Firebasetester/upload/icon.png").get_metadata()
 yield(meta_task, "task_finished")
 print(meta_task.data)
-
-# 4.x
-var meta_task = Firebase.Storage.ref("Firebasetester/upload/icon.png").get_metadata()
-await meta_task.task_finished
-print(meta_task.data)
 ```
 
 ***
@@ -176,10 +157,6 @@ This will delete an object in storage
 # 3.x
 var delete_task = Firebase.Storage.ref("Firebasetester/upload/icon.png").delete()
 yield(delete_task, "task_finished")
-
-# 4.x
-var delete_task = Firebase.Storage.ref("Firebasetester/upload/icon.png").delete()
-await delete_task.task_finished
 ```
 
 ***
@@ -196,10 +173,5 @@ This will list all objects in storage and print it to the console
 # 3.x
 var list_all_task = Firebase.Storage.ref("Firebasetester").list_all()
 yield(list_all_task, "task_finished")
-print(list_all_task.data)
-
-# 4.x
-var list_all_task = Firebase.Storage.ref("Firebasetester").list_all()
-await list_all_task.task_finished
 print(list_all_task.data)
 ```
