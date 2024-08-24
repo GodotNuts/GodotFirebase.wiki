@@ -37,7 +37,7 @@ These kinds of objects act as a reference to files and folders in your cloud sto
 |`put_string(data: String, metadata := {}) -> Variant`| Like `put_data()`, but with a `String` instead of a packed array of bytes.|
 |`put_file(file_path: String, metadata := {}) -> Variant`| Like `put_data()`, but with a `file_path` that will have its referencing file data passed into storage.|
 |`get_data() -> Variant`| Requests data from storage. The data is automatically returned as a PackedByteArray.|
-|`get_string() -> Variant`| Like `get_data()`, but the data will be in the form of a string.|
+|`get_string() -> String`| Like `get_data()`, but the data will be returned in the form of a string.|
 |`get_download_url() -> Variant`| Requests a URL that points to the file. The result will be the returned value.|
 |`get_metadata() -> Variant`| Requests the file's metadata. The metadata will be the returned value.|
 |`update_metadata(metadata: Dictionary) -> Variant`| Updates the file's metadata. Any entry that's null will be deleted from storage.|
