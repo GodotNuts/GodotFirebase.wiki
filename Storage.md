@@ -1,6 +1,8 @@
 > Firebase Cloud Storage can be used for storing large amounts of data that your app may use, whether it's user specific, or accessed everywhere.
 > This plugin's storage API allows you to access all of this.
 
+# Author's note: this page only works for the 3.x version of the plugin. Please see [Storage 2.0](https://github.com/GodotNuts/GodotFirebase/wiki/Storage2) for details on how to use storage for Godot 4.x.
+
 ## Contents of this page:
 * [Storage](https://github.com/GodotNuts/GodotFirebase/wiki/Storage#storage)
 * [StorageReference](https://github.com/GodotNuts/GodotFirebase/wiki/Storage#storagereference)
