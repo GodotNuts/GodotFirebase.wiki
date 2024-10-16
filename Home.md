@@ -28,10 +28,10 @@ This plugin is designed around the Firebase REST API. This means it is massively
 * Storage
 * Dynamic Links
 * Cloud Functions
+* RemoteConfig (requires significant work to enable)
 
 ## Unsupported features
 * Analytics - no real REST API at the moment
-* Offline support - preliminary investigations have begun
-* Remote Config - preliminary investigations have begun
+* Offline support - implementation attempted but only for Firestore; not effective, so turned off temporarily until I can resolve it satisfactorily
 
 Support email: godotnuts@gmail.com
