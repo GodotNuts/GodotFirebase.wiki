@@ -102,17 +102,38 @@ extends Node
 var db_ref
 
 func _ready():
-	Firebase.Auth.connect("login_succeeded", self, "_on_FirebaseAuth_login_succeeded")
-	Firebase.Auth.login_with_email_and_password(email, password)
+    Firebase.Auth.connect("login_succeeded", self, "_on_FirebaseAuth_login_succeeded")
+    Firebase.Auth.login_with_email_and_password(email, password)
 
 func _on_FirebaseAuth_login_succeeded(auth):
-	db_ref = Firebase.Database.get_database_reference("data", {})
-	db_ref.connect("new_data_update", self, "_on_db_data_update")
-	db_ref.connect("patch_data_update", self, "_on_db_data_update")
+    db_ref = Firebase.Database.get_database_reference("data", {})
+    db_ref.connect("new_data_update", self, "_on_db_data_update")
+    db_ref.connect("patch_data_update", self, "_on_db_data_update")
     db_ref.connect("delete_data_update", self, "_on_db_data_update")
 
 func _on_db_data_update(resource):
-	print(resource)
+    print(resource)
+
+
+# In 4.x
+
+extends Node
+
+# Variables
+var db_ref
+
+func _ready() -> void:
+    Firebase.Auth.login_succeeded.connect(_on_FirebaseAuth_login_succeeded)
+    Firebase.Auth.login_with_email_and_password(email, password)
+
+func _on_FirebaseAuth_login_succeeded(auth):
+    db_ref = Firebase.Database.get_database_reference("data", {})
+    db_ref.new_data_update.connect(_on_db_data_update)
+    db_ref.patch_data_update.connect(_on_db_data_update)
+    db_ref.delete_data_update.connect(_on_db_data_update)
+
+func _on_db_data_update(resource):
+    print(resource)
 ```
 
 <p align="right"><a href="#contents-on-this-page">Top</a> // <a href="#examples">Back</a></p>  
