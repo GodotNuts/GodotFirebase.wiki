@@ -90,12 +90,7 @@
 |`clear_field_transforms() -> void`|Clears all field transforms from the document; typically used internally, but can be used if you've added many and don't want any of them anymore. Available only in 4.x.|
 |`remove_field(field_path : String) -> void`|Removes a property from your document; you *must* use this instead of document.document.erase(key), as the latter will not properly update in Firestore and the value will be returned as normal to you again when you update said document. This is *required* to remove a property from your document.|
 |`add_or_update_field(field_path : String, value : Variant) -> void`|Adds or updates a field within the document; note that if you intend to add fields programmatically to your document, you *must* do so this way, or when calling to `firestore_collection.add` the first time; if you attempt to call document.document[field_path] = value manually, you will get an error when attempting to update your document. This may be updated in the future, but for now, this is required if you want to add a new field or change the value of a field at runtime in your document.|
-|`on_snapshot(when_called : Callable, poll_time : float) -> FirestoreListener.FirestoreListenerConnection`|Makes it so that the changed signal connects when_called, and updates with a frequency of once at least every 2 minutes (you can put higher, but not lower). Available only in 4.x. This is not intended for realtime updates, but it will give you updates consistently. Ensure that you call `stop()` on the returned value when you are done listening to changes on the document: it will automatically call if your user closes your game, but it's better to not use it as much as possible, in order to avoid incurring expenses. Note that if this is for server use, I would not recommend calling this function at all, unless you put a *massive* amount of time between requests, like a full 24 hours. For standard usage, at 2 minutes, the cost is not likely to be that high. You can calculate the cost with the following two equations: 
-## Snapshot polling calculations
-count = calls_per hour * expected_user_hours_played * expected_user_count
-cost = (50,000 - count) * current_get_document_cost_from_firebase ([current_prices](https://firebase.google.com/docs/firestore/pricing#select-region))|
-
-If the cost value is negative, that's how much you will owe to Google (or if you're on the free tier only, it'll severely restrict your future calls to it). Note this only applies to the default database; if you create a Firestore database with a non-default name, remove the 50K and just use -count * current_cost. 50K represents the free tier that Firebase provides, which only applies to the default database.
+|`on_snapshot(when_called : Callable) -> FirestoreListener.FirestoreListenerConnection`|Adds a listener to the Firestore document so that when changes are made to the specific document listed, they are propagated to other clients listening to the same document. This requires the realtime database to be available in addition to Firestore, as the implementation is done through it.|
 
 |`get_value(property: StringName) -> Variant`|Gets the value associated with property from the document and returns it. Note: it is best to use this instead of attempting to get the value from document.document, as document.document now contains internal-only housekeeping information that you will return and possibly corrupt your document with if you change it somehow.|
 |`keys() -> Array`|Returns all fields associated with this document.|
@@ -111,7 +106,7 @@ If the cost value is negative, that's how much you will owe to Google (or if you
 
 |Signals|Description|
 |-|-|
-|`changed(changes : Dictionary)`|Whenever the document is changed, this fires. Note that changes is of this [form](https://github.com/GodotNuts/GodotFirebase/blob/4.x/addons/godot-firebase/firestore/firestore_document.gd#L35). Note also that the only time is_listener should be true is when you've gotten an automatic update from the on_snapshot method; at all other times, is_listener should be false, so if you only want to listen to changes when something has happened on the server, look at the is_listener value; if you want all changes, including local changes you make on the fly, you do not need to check is_listener.|
+|`changed(changes : Dictionary)`|Whenever the document is changed, this fires. Note that changes is of this [form](https://github.com/GodotNuts/GodotFirebase/blob/4.x/addons/godot-firebase/firestore/firestore_document.gd#L35).
 <br/>
 ***
 
@@ -179,19 +174,14 @@ Class that sets the value of a field to the minimum of the current value of that
 Class which allows the user to turn off the listening by calling the `stop()` method. Note: users will want to call this as soon as they reasonably can, as even at a minimum of 2 minutes per request, if the game is running for a long period of time, this can become expensive. See [Snapshot polling calculations] (https://github.com/GodotNuts/GodotFirebase/wiki/Firestore#Snapshot-polling-calculations) for more on this.
 
 ## firestorelistener
-Node that enables listening to changes on documents. Note: this uses polling for the time being, but when and if Godot ever supports HTTP2+ requests, it will be updated to use a single request and connect to the Listener endpoint, which is much, much more efficient.
+Node that enables listening to changes on documents. Note: this uses the realtime database and eTags in order to handle updates, so that must be enabled and rules must be set so that it functions properly.
 
 <p align="right"><a href="#contents-on-this-page">Back</a></p> 
 
 ***
 
 ## Get a Document
-> Note you need to be authenticated and connected to a collection for this to work
-```gdscript
-var document = await/yield() firestore_collection.get_doc(documentId: String, from_cache : bool, is_listener : bool) -> FirestoreDocument
-```
-
-The following methods will let you return a document from Firestore with the `DOCUMENT_ID` that is specified to an object called `firestore_document` of type `FirestoreDocument`: 
+The following methods will let you return a document from Firestore with the `DOCUMENT_ID` that is specified to an object called `firestore_document` of type `FirestoreDocument`. You MUST be authenticated (as of now) for this to work: 
 ```gdscript
 var collection: FirestoreCollection = Firebase.Firestore.collection(COLLECTION_ID)
 # 3.x
@@ -212,13 +202,7 @@ print(firestore_document)
 ***
 
 ## Add a Document
-> Note you need to be authenticated and connected to a collection for this to work
-```gdscript
-collection.add(documentId : String, document : Dictionary = {}) -> FirestoreDocument
-```
-
 The following will add a new document into Firestore by first creating the object, and then adding it. 
-
 
 ```gdscript
 # 3.x
@@ -246,17 +230,7 @@ await collection.commit(document : FirestoreDocument) -> Dictionary # This does 
 ***
 
 ## Update a Document
-> Note you need to be authenticated and connected to a collection for this to work
-```gdscript
-3.x:
-yield(collection.update(document : FirestoreDocument), "completed") -> FirestoreDocument # Updated document is returned
-
-4.x:
-await collection.update(document : FirestoreDocument) -> FirestoreDocument # Updated document is returned
-```
-
 The following will update document in Firestore.
-
 
 ```gdscript
 # 3.x
@@ -266,6 +240,8 @@ document.add_or_update_field("active", true)
 var updated_document = yield(collection.update(document), "completed")
 
 # 4.x
+document["name"] = "New Document Name"
+document["active"] = true
 var new_document = await firestore_collection.update(document) # This is why I mainly maintain 4.x now
 ```
 
@@ -294,11 +270,6 @@ after the update it will look like this:
 ***
 
 ## Delete a Document
-> Note you need to be authenticated and connected to a collection for this to work
-```gdscript
-collection.delete(document: FirestoreDocument) -> bool # Returns true if deleted successfully, must be awaited
-```
-
 The following will delete a document in Firestore.
 ```gdscript
 # 3.x
@@ -313,15 +284,6 @@ var was_deleted = await firestore_collection.delete("DOCUMENT_ID")
 ***
 
 ## Issue a Query
-> Note you need to be authenticated for this to work
-```gdscript
-3.x:
-var result = yield(Firebase.Firestore.query(FirestoreQuery.new()), "completed") -> Array
-
-4.x:
-var results = await Firebase.Firestore.query(FirestoreQuery.new()) -> Array
-```
-
 The following query retrieves some documents from a collection based on the value of a field. 
 
 ```gdscript
